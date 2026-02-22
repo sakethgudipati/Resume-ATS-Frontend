@@ -1,47 +1,49 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
 import "./index.css";
 
 const Login = () => {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  const handleEmail = (event) => {
+    setEmail(event.target.value);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
+  const handlePassword = (event) => {
+    setPassword(event.target.value);
+  };
 
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/auth/login",
-        formData
-      );
-
-      // Assuming backend returns a token
-      if (response.data.token) {
-        localStorage.setItem("token", response.data.token);
-      }
-
-      navigate("/"); // Redirect to Home
-    } catch (err) {
-      setError("Invalid email or password");
-    } finally {
-      setLoading(false);
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setLoading(true)
+    setError("")
+    const url = "https://resume-ats-backend-1-ysjt.onrender.com/auth/login";
+    const userDetails = {
+      email,
+      password
+    }
+  
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(userDetails)
+    }
+    const response = await fetch(url, options)
+    const data = await response.json()
+    console.log(data)
+    
+    if (response.ok) {
+      localStorage.setItem("token", data.token);
+      navigate("/");
+    } else {
+      setError(data.message || "Login failed");
     }
   };
 
@@ -56,8 +58,8 @@ const Login = () => {
           type="email"
           name="email"
           placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
+          value={email}
+          onChange={handleEmail}
           required
         />
 
@@ -65,8 +67,8 @@ const Login = () => {
           type="password"
           name="password"
           placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
+          value={password}
+          onChange={handlePassword}
           required
         />
 

@@ -5,28 +5,63 @@ import "./index.css";
 const Register = () => {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  const handleNameChange = (event) => {
+    setName(event.target.value);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleEmailChange = (event) => {
+    setEmail(event.target.value);
+  }
+
+  const handlePasswordChange = (event) => {
+    setPassword(event.target.value);
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setLoading(true);
     setError("");
     setSuccess("");
+
+    const url = "https://resume-ats-backend-1-ysjt.onrender.com/auth/register";
+    const userDetails = { name, email, password }
+
+    const options = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(userDetails),
+    }
+
+    try {
+      const response = await fetch(url, options)
+      let data
+      try {
+        data = await response.json()
+      } catch (e) {
+        data = { message: response.statusText || "No JSON response" }
+      }
+
+      if (response.ok) {
+        setSuccess("Registration successful!");
+        setTimeout(() => {
+          navigate("/login");
+        }, 2000);
+      } else {
+        setError(data.message || "Registration failed");
+      }
+    } catch (err) {
+      setError(err.message || "Network error");
+    } finally {
+      setLoading(false)
+    }
   };
 
   return (
@@ -41,8 +76,8 @@ const Register = () => {
           type="text"
           name="name"
           placeholder="Full Name"
-          value={formData.name}
-          onChange={handleChange}
+          value={name}
+          onChange={handleNameChange}
           required
         />
 
@@ -50,8 +85,8 @@ const Register = () => {
           type="email"
           name="email"
           placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
+          value={email}
+          onChange={handleEmailChange}
           required
         />
 
@@ -59,8 +94,8 @@ const Register = () => {
           type="password"
           name="password"
           placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
+          value={password}
+          onChange={handlePasswordChange}
           required
         />
 
